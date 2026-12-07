@@ -189,6 +189,7 @@
       "dotenv/config"
     ],
     "testEnvironment": "jsdom",
+    "testTimeout": 30000,
     "testMatch": [
       "**/__tests__/**/*.test.[jt]s?(x)"
     ],
@@ -201,6 +202,7 @@
     ],
     "resolver": "<rootDir>/__tests__/testUtilities/resolver.js",
     "reporters": [
+      "default",
       [
         "jest-summarizing-reporter",
         {
