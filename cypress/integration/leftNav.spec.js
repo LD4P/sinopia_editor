@@ -37,10 +37,19 @@ describe("Left-nav test", () => {
 
   it("Uploads resource templates", () => {
     cy.get("#searchInput").type("resourceTemplate:testing:uber1")
-    // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(1000)
 
     // Need to determine if should upload a resource template.
+    // Each keystroke runs a search, and earlier (partial or empty) queries can
+    // match other templates, e.g. the one end2end uploads. Wait until the
+    // results answer the question: either nothing matches or Uber template1
+    // is listed. Stale results for other templates show neither.
+    cy.get("#resource-templates", { timeout: 15000 }).should(($div) => {
+      expect(
+        $div.find(
+          'div#no-rt-warning, button[aria-label="Create resource for Uber template1"]'
+        ).length
+      ).to.be.greaterThan(0)
+    })
     cy.get("#resource-templates").then((rtDiv) => {
       if (rtDiv.find("div#no-rt-warning").length > 0) {
         addResourceTemplate(
