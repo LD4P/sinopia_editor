@@ -60,21 +60,16 @@ describe("Left-nav test", () => {
           "http://localhost:3000/resource/resourceTemplate:testing:uber4"
         )
 
-        // Waiting for indexing. If this proves problematic, can try a different approach.
-        // eslint-disable-next-line cypress/no-unnecessary-waiting
-        cy.wait(10000)
-
         // Go back to templates
         cy.get("a").contains("Resource Templates").click()
         cy.url().should("include", "/templates")
 
-        cy.get("#searchInput").should(
-          "have.value",
-          "resourceTemplate:testing:uber1"
+        // Indexing takes a variable amount of time, so re-run the search until
+        // the template shows up rather than waiting a fixed amount of time.
+        waitForTemplateSearchResult(
+          "resourceTemplate:testing:uber1",
+          'button[aria-label="Create resource for Uber template1"]'
         )
-
-        // eslint-disable-next-line cypress/no-unnecessary-waiting
-        cy.wait(1000)
       }
     })
   })
@@ -219,6 +214,24 @@ describe("Left-nav test", () => {
     cy.contains("a", "Logout").click({ force: true })
   })
 })
+
+// Re-runs the template search until an element matching selector appears in
+// the results, polling once per second for up to attempts seconds.
+const waitForTemplateSearchResult = (query, selector, attempts = 30) => {
+  // Changing the query string triggers a new search.
+  cy.get("#searchInput").clear()
+  cy.get("#searchInput").type(query)
+  // There is no loading indicator, so give the search a moment to return.
+  // eslint-disable-next-line cypress/no-unnecessary-waiting
+  cy.wait(1000)
+  cy.get("#resource-templates").then(($div) => {
+    if ($div.find(selector).length > 0) return
+    if (attempts <= 1) {
+      throw new Error(`Template search for "${query}" never found ${selector}`)
+    }
+    waitForTemplateSearchResult(query, selector, attempts - 1)
+  })
+}
 
 const addResourceTemplate = (fixture, fixtureUri) => {
   cy.get("a").contains("Load RDF").scrollIntoView()
