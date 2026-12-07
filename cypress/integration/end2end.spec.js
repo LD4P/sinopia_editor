@@ -43,10 +43,19 @@ describe("End-to-end test", () => {
       "have.value",
       "resourceTemplate:bf2:WorkTitle"
     )
-    // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(1000)
 
     // Need to determine if should upload a resource template.
+    // Each keystroke runs a search, and earlier (partial or empty) queries can
+    // match other templates. Wait until the results answer the question:
+    // either nothing matches or Work Title is listed. Stale results for other
+    // templates show neither.
+    cy.get("#resource-templates", { timeout: 15000 }).should(($div) => {
+      expect(
+        $div.find(
+          'div#no-rt-warning, button[aria-label="Create resource for Work Title"]'
+        ).length
+      ).to.be.greaterThan(0)
+    })
     cy.get("#resource-templates").then((rtDiv) => {
       if (rtDiv.find("div#no-rt-warning").length > 0) {
         cy.get(".dropdown-toggle").click()
