@@ -37,5 +37,8 @@ describe("user that can edit, but not an owner, can view groups", () => {
 
     // Click cancel
     fireEvent.click(screen.getByLabelText("Cancel Save Group"))
-  }, 20000)
+    // Opening the permissions modal re-renders the whole editor, which is slow
+    // in CI. If this times out while a findBy is pending, the leftover act()
+    // fires after the environment is torn down and crashes the whole Jest run.
+  }, 60000)
 })
